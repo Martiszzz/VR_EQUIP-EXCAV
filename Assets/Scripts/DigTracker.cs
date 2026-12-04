@@ -7,10 +7,11 @@ using TMPro;
 /// <summary>
 /// Level 1 "load &amp; haul" objective.
 ///
-/// The player must excavate soil and dump it inside a marked spoil zone until a
-/// target volume has been delivered. Every soil parcel the terrain accepts is
-/// reported by <see cref="DigSystem"/> through <see cref="DigSystem.SoilPlaced"/>;
-/// parcels that land inside the zone add to the delivered total.
+/// The player must excavate soil from the dig area and deliver it into the
+/// marked spoil zone until a target volume has been dumped there. Soil is only
+/// counted when it is actually deposited inside the spoil zone, so digging
+/// inside the zone or dropping soil back onto the same spot does not progress
+/// the goal.
 ///
 /// Setup:
 ///  1. This component is already attached to the Level 1 "MenuController" object.
@@ -61,7 +62,7 @@ public class DigTracker : MonoBehaviour
     public bool useCompletionPopup = true;
 
     [Tooltip("Popup heading text.")]
-    public string popupTitle = "Load Delivered!";
+    public string popupTitle = "Pit Excavated!";
 
     [Tooltip("Popup body text. Leave empty to auto-fill with the delivered amount.")]
     [TextArea]
@@ -76,7 +77,36 @@ public class DigTracker : MonoBehaviour
     [Tooltip("Scene loaded when the player chooses 'Finish Level'.")]
     public string popupNextSceneName = "Level 2";
 
-    // ── runtime state ─────────────────────────────────────────────────────
+    DigPitObjective pitObjective;
+
+    void FindPitObjective()
+    {
+        if (!pitObjective)
+            pitObjective = FindAnyObjectByType<DigPitObjective>();
+        if (!pitObjective) return;
+
+        if (pitObjective.zone)
+        {
+            zoneCenter = pitObjective.zone.position;
+            zoneSize = pitObjective.size;
+        }
+        targetVolume = Mathf.Max(0.01f, pitObjective.targetVolume);
+    }
+
+    void SyncPitProgress()
+    {
+        FindPitObjective();
+        if (!pitObjective) return;
+        float ratio = pitObjective.Progress;
+        filled = Mathf.Clamp01(ratio) * targetVolume;
+
+        if (filled < targetVolume)
+        {
+            goalReached = false;
+            if (popupRoot) popupRoot.SetActive(false);
+        }
+    }
+
     float filled;
     bool goalReached;
     float tickClock;
@@ -85,29 +115,26 @@ public class DigTracker : MonoBehaviour
     LineRenderer zoneLine;
     readonly Vector3[] perimPts = new Vector3[4 * 8];
 
-    // Runtime-built popup (created lazily on goal).
     GameObject popupRoot;
     TextMeshProUGUI popupTitleText;
     TextMeshProUGUI popupMessageText;
 
-    // ── Unity lifecycle ───────────────────────────────────────────────────
     void Awake()
     {
         I = this;
         filled = 0f;
         goalReached = false;
+        FindPitObjective();
     }
-
-    void OnEnable() { DigSystem.SoilPlaced += OnSoilPlaced; }
-
-    void OnDisable() { DigSystem.SoilPlaced -= OnSoilPlaced; }
 
     void OnDestroy() { if (I == this) I = null; }
 
     void Start()
     {
+        FindPitObjective();
         if (showZoneMarker) BuildZoneMarker();
         BuildHUDIfNeeded();
+        SyncPitProgress();
         RefreshHUD();
     }
 
@@ -117,6 +144,7 @@ public class DigTracker : MonoBehaviour
         if (tickClock < tickInterval) return;
         tickClock = 0f;
 
+        SyncPitProgress();
         if (filled > targetVolume) filled = targetVolume;
 
         if (showZoneMarker) UpdateZoneMarker();
@@ -127,24 +155,10 @@ public class DigTracker : MonoBehaviour
     }
 
     // ── goal logic ────────────────────────────────────────────────────────
-    void OnSoilPlaced(Vector3 point, float volume)
-    {
-        if (goalReached || volume <= 0f) return;
-        if (!InsideZone(point)) return;
-        filled += volume;
-    }
-
-    bool InsideZone(Vector3 p)
-    {
-        float dx = p.x - zoneCenter.x;
-        float dz = p.z - zoneCenter.z;
-        return Mathf.Abs(dx) <= zoneSize.x * 0.5f && Mathf.Abs(dz) <= zoneSize.y * 0.5f;
-    }
-
     void ReachGoal()
     {
         goalReached = true;
-        Debug.Log($"[DigTracker] Goal reached: {filled:0.00}/{targetVolume:0.00} m³ delivered.");
+        Debug.Log($"[DigTracker] Goal reached: {filled:0.00}/{targetVolume:0.00} m³ excavated from the pit.");
         if (useCompletionPopup) ShowCompletionPopup();
         else SceneManager.LoadScene(popupNextSceneName);
     }
@@ -156,7 +170,7 @@ public class DigTracker : MonoBehaviour
         int pct = Mathf.RoundToInt(ratio * 100f);
 
         if (percentLabel)
-            percentLabel.text = $"Delivered\n{filled:0.00} / {targetVolume:0.00} m³ ({pct}%)";
+            percentLabel.text = $"Excavated\n{filled:0.00} / {targetVolume:0.00} m³ ({pct}%)";
 
         if (fillBar)
         {
@@ -280,7 +294,11 @@ public class DigTracker : MonoBehaviour
                 case 2: a = new Vector3(hx, 0, hz); b = new Vector3(-hx, 0, hz); break;
                 default: a = new Vector3(-hx, 0, hz); b = new Vector3(-hx, 0, -hz); break;
             }
-            Vector3 p = Vector3.Lerp(a, b, t) + new Vector3(zoneCenter.x, 0, zoneCenter.z);
+            Vector3 local = Vector3.Lerp(a, b, t);
+            Quaternion rotation = pitObjective && pitObjective.zone
+                ? pitObjective.zone.rotation
+                : Quaternion.identity;
+            Vector3 p = zoneCenter + rotation * local;
             p.y = (DigSystem.I ? DigSystem.I.SurfaceY(p) : y) + 0.06f;
             perimPts[i] = p;
         }
@@ -293,7 +311,7 @@ public class DigTracker : MonoBehaviour
         if (popupRoot) { popupRoot.SetActive(true); return; }
 
         string msg = string.IsNullOrWhiteSpace(popupMessage)
-            ? $"You delivered {filled:0.00} m³ of soil to the spoil zone."
+            ? $"You excavated {filled:0.00} m³ from the zone."
             : popupMessage;
 
         BuildPopup();

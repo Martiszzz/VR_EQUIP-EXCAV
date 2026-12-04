@@ -6141,7 +6141,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DigPitObjective
   zone: {fileID: 1226312561}
-  size: {x: 3, y: 2}
+  size: {x: 2, y: 3}
   targetVolume: 0.5
   targetDepth: 1.5
   tooDeepFactor: 1.35
@@ -10847,7 +10847,7 @@ Transform:
   m_GameObject: {fileID: 304038513419247159}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.58, y: -0.02999972, z: -1.9}
+  m_LocalPosition: {x: 1.58, y: -0.02999972, z: -1.68}
   m_LocalScale: {x: 0.02, y: 0.02, z: 0.02}
   m_ConstrainProportionsScale: 0
   m_Children:

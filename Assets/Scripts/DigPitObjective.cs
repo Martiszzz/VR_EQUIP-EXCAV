@@ -57,7 +57,7 @@ public class DigPitObjective : Objective
 
     void Update()
     {
-        if (!began || complete) return;
+        if (!began) return;
         clock -= Time.deltaTime;
         if (clock > 0) return;
         clock = 0.5f;
@@ -97,7 +97,7 @@ public class DigPitObjective : Objective
         if (deep > inside * 0.05f) Raise("tooDeep");
         if (wide > 6) Raise("tooWide");
         CheckWrongPlace();
-        if (excavatedVolume >= goalVolume) complete = true;
+        complete = excavatedVolume >= goalVolume;
     }
 
     void CheckWrongPlace()

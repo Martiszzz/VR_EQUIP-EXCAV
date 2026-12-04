@@ -38,6 +38,33 @@ public class DemolitionBlock : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         settleTimer = settleDelay;
         DemolitionTracker.Register(this);
+
+        ApplyLowFrictionMaterial();
+    }
+
+    void ApplyLowFrictionMaterial()
+    {
+        var collider = GetComponent<Collider>();
+        if (collider == null) return;
+
+        var material = Resources.Load<PhysicsMaterial>("LowFriction");
+        if (material != null)
+        {
+            collider.material = material;
+        }
+        else
+        {
+            // Fallback: create a low-friction material at runtime
+            var fallback = new PhysicsMaterial("LowFrictionRuntime")
+            {
+                staticFriction = 0.2f,
+                dynamicFriction = 0.15f,
+                bounciness = 0f,
+                frictionCombine = PhysicsMaterialCombine.Minimum,
+                bounceCombine = PhysicsMaterialCombine.Minimum
+            };
+            collider.material = fallback;
+        }
     }
 
     void OnDestroy()
