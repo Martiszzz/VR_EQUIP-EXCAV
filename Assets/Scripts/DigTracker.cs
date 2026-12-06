@@ -174,9 +174,15 @@ public class DigTracker : MonoBehaviour
 
         if (fillBar)
         {
-            var sz = fillBar.sizeDelta;
-            sz.x = fillBarMaxWidth * ratio;
-            fillBar.sizeDelta = sz;
+            var img = fillBar.GetComponent<Image>();
+            if (img && img.type == Image.Type.Filled)
+                img.fillAmount = ratio;
+            else
+            {
+                var sz = fillBar.sizeDelta;
+                sz.x = fillBarMaxWidth * ratio;
+                fillBar.sizeDelta = sz;
+            }
         }
     }
 

@@ -100,7 +100,7 @@ public class MissionController : MonoBehaviour
 
         if (s.beats != null)
             for (int i = 0; i < s.beats.Length; i++)
-                if (!fired[i] && progress >= s.beats[i].atProgress)
+                if (!fired[i] && progress > 0f && progress >= s.beats[i].atProgress)
                 {
                     fired[i] = true;
                     RadioChannel.I?.Say(s.beats[i].lines);
