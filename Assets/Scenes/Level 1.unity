@@ -12434,7 +12434,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StretchCylinder
   anchorBase: {fileID: 2068772327}
-  anchorEnd: {fileID: 343540750}
+  anchorEnd: {fileID: 202675723}
   minStretch: 0.6
   maxStretch: 1.6
 --- !u!4 &4951761087890203886
