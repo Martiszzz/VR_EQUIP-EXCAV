@@ -2244,6 +2244,7 @@ MonoBehaviour:
   throttle: {fileID: 9205069731105245680}
   blockByWorld: 1
   grounding: {fileID: 2048484093}
+  worksiteBounds: {fileID: 903970000003}
 --- !u!1 &817075155
 GameObject:
   m_ObjectHideFlags: 0
@@ -12047,10 +12048,65 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0106544625, y: 0.0044601723, z: 0.023104684}
   m_Center: {x: 0.000000099884346, y: -0.00000050070224, z: 0.0097406665}
+--- !u!1 &903970000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 903970000002}
+  - component: {fileID: 903970000003}
+  m_Layer: 0
+  m_Name: Worksite surroundings and limits
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &903970000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 903970000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &903970000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 903970000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f738bf3f66b24127b6ecf6dc9fb69274, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorksiteSurroundings
+  workTerrain: {fileID: 302056367}
+  workPlane: {fileID: 0}
+  drive: {fileID: 810399764}
+  groundMaterial: {fileID: 2100000, guid: d2b4fc3b9c64435ebf6b2b1104c0bb87, type: 2}
+  markerMaterial: {fileID: 2100000, guid: ee8a0c67b73d412fadad0a6c547d79d2, type: 2}
+  extension: 180
+  hillHeight: 32
+  trackInset: 0.35
+  segmentsPerSide: 64
+  rings: 32
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 903970000002}
   - {fileID: 817075156}
   - {fileID: 2046629159}
   - {fileID: 1783572214}

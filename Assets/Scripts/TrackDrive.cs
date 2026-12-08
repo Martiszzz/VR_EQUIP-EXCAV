@@ -17,6 +17,7 @@ public class TrackDrive : MonoBehaviour
     public Throttle throttle;
     public bool blockByWorld = true;
     public ExcavatorGrounding grounding;
+    public WorksiteSurroundings worksiteBounds;
 
     public float LeftSpeed { get; private set; }      // faktiškai nuvažiuotas vikšro greitis
     public float RightSpeed { get; private set; }
@@ -156,6 +157,7 @@ public class TrackDrive : MonoBehaviour
     {
         Vector3 old = excavator.position; Quaternion before = excavator.rotation;
         if (grounded && !grounding.TryMovePose(position, rotation, dt, out position, out rotation)) return false;
+        if (worksiteBounds && worksiteBounds.isActiveAndEnabled && !worksiteBounds.AllowsPose(position, rotation)) return false;
         if (probe != null) probe.BeginMove();
         excavator.SetPositionAndRotation(position, rotation);
         bool accepted = Accept(old, before, dt);
