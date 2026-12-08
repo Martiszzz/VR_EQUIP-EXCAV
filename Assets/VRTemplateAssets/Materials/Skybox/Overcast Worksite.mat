@@ -29,8 +29,8 @@ Material:
     - _Exponent2: 1.2
     - _Intensity: 1
     m_Colors:
-    - _Color1: {r: 0.22, g: 0.25, b: 0.28, a: 1}
-    - _Color2: {r: 0.44, g: 0.47, b: 0.48, a: 1}
-    - _Color3: {r: 0.22, g: 0.24, b: 0.25, a: 1}
+    - _Color1: {r: 0.28, g: 0.31, b: 0.34, a: 1}
+    - _Color2: {r: 0.5, g: 0.53, b: 0.54, a: 1}
+    - _Color3: {r: 0.27, g: 0.29, b: 0.3, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
