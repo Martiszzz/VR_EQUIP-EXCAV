@@ -120,6 +120,7 @@ public class WorksiteSurroundings : MonoBehaviour
         int perimeter = sideSegments * 4;
         var vertices = new Vector3[(ringCount + 1) * perimeter];
         var uv = new Vector2[vertices.Length];
+        var colors = new Color[vertices.Length];
         var indices = new int[ringCount * perimeter * 6];
         for (int ring = 0; ring <= ringCount; ring++)
         {
@@ -134,6 +135,9 @@ public class WorksiteSurroundings : MonoBehaviour
                 float rise = Mathf.SmoothStep(0, 1, Mathf.Clamp01((distance - 4) / 65));
                 point.y = edge + 0.003f + rise * Mathf.Max(0, hillHeight) * (0.18f + rolling * 0.35f + ridge * ridge * 0.65f);
                 int index = ring * perimeter + p;
+                float rockBlend = Mathf.SmoothStep(0, 1, Mathf.Clamp01((distance - 10) / 35));
+                float variation = Mathf.Lerp(1, 0.92f + rolling * 0.16f, rockBlend);
+                colors[index] = new Color(variation, variation, variation, rockBlend);
                 vertices[index] = transform.InverseTransformPoint(point);
                 uv[index] = new Vector2((point.x - site.min.x + tileOffset.x) / Mathf.Max(0.1f, tileSize.x),
                     (point.z - site.min.z + tileOffset.y) / Mathf.Max(0.1f, tileSize.y));
@@ -146,6 +150,7 @@ public class WorksiteSurroundings : MonoBehaviour
         }
         landscapeMesh = new Mesh { name = "Continuous worksite landscape", hideFlags = HideFlags.DontSave };
         landscapeMesh.vertices = vertices; landscapeMesh.uv = uv; landscapeMesh.triangles = indices;
+        landscapeMesh.colors = colors;
         landscapeMesh.RecalculateNormals(); landscapeMesh.RecalculateBounds();
         AddMesh("Landscape", landscapeMesh, surfaceMaterial);
         BuildMarkers();

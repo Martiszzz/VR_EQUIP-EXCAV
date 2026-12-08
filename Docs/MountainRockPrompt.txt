@@ -1,0 +1,4 @@
+Generated with the built-in image_gen tool for Mountain Rock Albedo.png.
+
+Final prompt:
+Create one square seamless tileable rock surface ALBEDO texture for a Unity VR game's distant mountains. Use case: stylized-concept game environment texture. Material only, orthographic close-up, uniform diffuse lighting, no perspective, no horizon, no scene, no objects, no text. Weathered grey-brown stratified stone, subtle muted earthy olive undertones, irregular fractures and mineral grain at several scales, low contrast broad tonal patches, restrained realistic details compatible with a low-poly outdoor excavator game. Seamless across all four edges, evenly detailed throughout, no large focal boulder, no cast shadows, no highlights or baked directional lighting, no border. Neutral midtones, not dark, not checkerboard. Produce a single opaque texture suitable for repeating at approximately 6 metre scale.
