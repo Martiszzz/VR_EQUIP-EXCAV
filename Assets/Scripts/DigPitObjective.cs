@@ -82,15 +82,26 @@ public class DigPitObjective : Objective
                 else if ((ax > hx + wideMargin || az > hz + wideMargin) && depth > targetDepth * 0.35f) wide++;
             }
         if (inside == 0) return;
+
         float excavatedVolume = 0f;
+
         for (int iz = 0; iz < volumeNz; iz++)
             for (int ix = 0; ix < volumeNx; ix++)
             {
                 float lx = -hx + (ix + 0.5f) * volumeStepX;
                 float lz = -hz + (iz + 0.5f) * volumeStepZ;
-                float depth = Mathf.Max(0f, volumeBaseline[iz * volumeNx + ix] - Surface(Point(lx, lz)));
-                excavatedVolume += depth * volumeStepX * volumeStepZ;
+
+                float difference =
+                    volumeBaseline[iz * volumeNx + ix] -
+                    Surface(Point(lx, lz));
+
+                excavatedVolume += difference *
+                                   volumeStepX *
+                                   volumeStepZ;
             }
+
+        excavatedVolume = Mathf.Max(0f, excavatedVolume);
+
         float goalVolume = Mathf.Max(0.01f, targetVolume);
         progress = Mathf.Clamp01(excavatedVolume / goalVolume);
         if (!startedRaised && progress > 0.08f) { startedRaised = true; Raise("started"); }

@@ -484,16 +484,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 210388468}
-  m_LocalRotation: {x: 0.025313705, y: 0.0017654747, z: 0.0077397525, w: 0.9996481}
-  m_LocalPosition: {x: 0, y: 0, z: 1.4486909}
-  m_LocalScale: {x: 5.6627955, y: 1.6729624, z: 10.014055}
+  m_LocalRotation: {x: -0.004414469, y: 0.001485616, z: -0.0033721626, w: 0.99998355}
+  m_LocalPosition: {x: 0, y: 0, z: 1}
+  m_LocalScale: {x: 4.7476006, y: 1.6729624, z: 10.014055}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 361714029}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -0.505, y: 0.172, z: -0.387}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -13.088982, y: -131.00838}
+  m_AnchoredPosition: {x: 1, y: -130}
   m_SizeDelta: {x: 120, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &210388470
@@ -799,7 +799,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 163291583}
-  - {fileID: 370711172}
   - {fileID: 210388469}
   - {fileID: 367081789}
   m_Father: {fileID: 1354323505}
@@ -1038,81 +1037,6 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 367081788}
-  m_CullTransparentMesh: 1
---- !u!1 &370711171
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 370711172}
-  - component: {fileID: 370711174}
-  - component: {fileID: 370711173}
-  m_Layer: 5
-  m_Name: BarTrack
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &370711172
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 370711171}
-  m_LocalRotation: {x: 0.025313735, y: 0.0017654747, z: 0.0077397376, w: 0.9996481}
-  m_LocalPosition: {x: 0, y: 0, z: 1.4490727}
-  m_LocalScale: {x: 5.662796, y: 1.6729623, z: 10.014056}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 361714029}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -13.089111, y: -131.0073}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &370711173
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 370711171}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.19245279, g: 0.009804183, b: 0.009804183, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &370711174
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 370711171}
   m_CullTransparentMesh: 1
 --- !u!1 &393910697
 GameObject:
@@ -5956,7 +5880,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2687717463706941668, guid: 9b4a657c7df58fb4fa21624fe730efa2, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4928171504350550866, guid: 9b4a657c7df58fb4fa21624fe730efa2, type: 3}
       propertyPath: m_Enabled
@@ -9629,7 +9553,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4339103341707641621, guid: 06254798023dd50458478ff4f5d14c38, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6838290197719742403, guid: 06254798023dd50458478ff4f5d14c38, type: 3}
       propertyPath: m_LocalPosition.x
@@ -10632,7 +10556,10 @@ MonoBehaviour:
   - name: Load logs into the truck
     objective: {fileID: 7000000000000000004}
     onStart: []
-    onFirstAction: []
+    onFirstAction:
+    - clip: {fileID: 8300000, guid: e1095a4a24e824a4dbe0bbc3c5ab098b, type: 3}
+      subtitle: 
+      delayBefore: 0
     beats:
     - atProgress: 0.85
       lines:
@@ -10640,11 +10567,8 @@ MonoBehaviour:
         subtitle: 
         delayBefore: 0
     reactions:
-    - key: firstInAir
-      variants:
-      - clip: {fileID: 8300000, guid: e1095a4a24e824a4dbe0bbc3c5ab098b, type: 3}
-        subtitle: 
-        delayBefore: 0
+    - key: 
+      variants: []
       once: 1
       cooldown: 0
     - key: firstDone
