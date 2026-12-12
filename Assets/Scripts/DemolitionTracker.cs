@@ -206,43 +206,48 @@ public class DemolitionTracker : MonoBehaviour
     {
         if (blocks.Count == 0) return;
 
-        float ratio = Mathf.Clamp01((float)demolishedCount / blocks.Count);
-        int pct = Mathf.RoundToInt(ratio * 100f);
+        float rawRatio = Mathf.Clamp01((float)demolishedCount / blocks.Count);
+        float goalProgress = completionPercent > 0f
+            ? Mathf.Clamp01(rawRatio / completionPercent)
+            : 1f;
+        int pct = rawRatio >= completionPercent
+            ? 100
+            : Mathf.Min(99, Mathf.RoundToInt(goalProgress * 100f));
 
-        // Update percentage text
+        // Update percentage text (normalized to completionPercent so reaching the goal shows 100%)
         if (percentLabel)
             percentLabel.text = $"Demolition\n{pct}%";
 
-        // Update the fill bar so it grows left-to-right.
+        // Update the fill bar so it grows left-to-right to 100% at the goal.
         if (fillBar)
         {
             if (fillBarUsesFillAmount)
             {
                 var fillImg = fillBar.GetComponent<UnityEngine.UI.Image>();
-                if (fillImg) fillImg.fillAmount = ratio;
+                if (fillImg) fillImg.fillAmount = goalProgress;
             }
             else
             {
                 var sz = fillBar.sizeDelta;
-                sz.x = fillBarMaxWidth * ratio;
+                sz.x = fillBarMaxWidth * goalProgress;
                 fillBar.sizeDelta = sz;
             }
         }
 
         // Check completion threshold visually (colour the bar)
-        UpdateBarColour(ratio);
+        UpdateBarColour(goalProgress);
     }
 
-    void UpdateBarColour(float ratio)
+    void UpdateBarColour(float goalProgress)
     {
         if (!fillBar) return;
         var img = fillBar.GetComponent<UnityEngine.UI.Image>();
         if (!img) return;
 
         Color target;
-        if (ratio >= completionPercent)
+        if (goalProgress >= 1f)
             target = new Color(0.2f, 0.9f, 0.2f); // green – done
-        else if (ratio >= completionPercent * 0.5f)
+        else if (goalProgress >= 0.5f)
             target = new Color(1f, 0.75f, 0f);     // orange – halfway
         else
             target = new Color(0.95f, 0.25f, 0.1f); // red – just started
@@ -342,8 +347,7 @@ public class DemolitionTracker : MonoBehaviour
         {
             if (string.IsNullOrWhiteSpace(popupMessage))
             {
-                int pct = Mathf.RoundToInt(completionPercent * 100f);
-                popupMessageText.text = $"You demolished {pct}% of the structure.";
+                popupMessageText.text = "Demolition goal complete!";
             }
             else
             {

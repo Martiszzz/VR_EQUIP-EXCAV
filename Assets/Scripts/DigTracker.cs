@@ -53,6 +53,9 @@ public class DigTracker : MonoBehaviour
     [Tooltip("Where to place the auto-generated HUD in world space.")]
     public Vector3 hudWorldPosition = new Vector3(0f, 1.6f, 8.8f);
 
+    [Tooltip("Planšetės Canvas (RectTransform), ant kurio rodyti popup. Jei tuščia, naudojamas Hud Canvas.")]
+    public RectTransform popupParent;
+
     [Tooltip("How often (seconds) to refresh the HUD and check the goal.")]
     [Min(0.05f)]
     public float tickInterval = 0.1f;
@@ -311,68 +314,111 @@ public class DigTracker : MonoBehaviour
         zoneLine.SetPositions(perimPts);
     }
 
-    // ── completion popup (dedicated XR canvas, placed in front of the player) ─
+    // ── completion popup (on the excavator tablet, matching Level 0 & Level 2) ─
     void ShowCompletionPopup()
     {
-        if (popupRoot) { popupRoot.SetActive(true); return; }
+        if (!popupRoot) BuildPopup();
 
         string msg = string.IsNullOrWhiteSpace(popupMessage)
             ? $"You excavated {filled:0.00} m³ from the zone."
             : popupMessage;
 
-        BuildPopup();
         if (popupTitleText) popupTitleText.text = popupTitle;
         if (popupMessageText) popupMessageText.text = msg;
-        if (popupRoot) popupRoot.SetActive(true);
+        if (popupRoot)
+        {
+            popupRoot.transform.SetAsLastSibling();
+            popupRoot.SetActive(true);
+        }
         Debug.Log("[DigTracker] Completion popup shown.");
     }
 
     void BuildPopup()
     {
-        var go = new GameObject("DigPopupCanvas", typeof(RectTransform));
-        var canvas = go.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.WorldSpace;
-        go.AddComponent<CanvasScaler>();
-        // Guarantees the popup buttons receive VR controller input.
-        go.AddComponent<TrackedDeviceGraphicRaycaster>();
-        go.transform.localScale = Vector3.one * 0.001f;
+        if (popupRoot) return;
 
-        // Place it in front of the player so it is always visible.
-        var cam = Camera.main;
-        if (cam)
+        RectTransform parent = popupParent ? popupParent :
+            (hudCanvas ? hudCanvas.GetComponent<RectTransform>() : null);
+
+        float W, H;
+        bool onTablet = parent != null;
+
+        if (onTablet)
         {
-            go.transform.position = cam.transform.position + cam.transform.forward * 2f;
-            go.transform.rotation = Quaternion.LookRotation(go.transform.position - cam.transform.position);
+            // Popup yra planšetės Canvas vaikas ir uždengia visą ekraną.
+            popupRoot = new GameObject("CompletionPopup", typeof(RectTransform));
+            var r = popupRoot.GetComponent<RectTransform>();
+            r.SetParent(parent, false);
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one;
+            r.offsetMin = r.offsetMax = Vector2.zero;
+            r.localScale = Vector3.one;
+            r.localRotation = Quaternion.identity;
+            r.SetAsLastSibling();
+            W = parent.rect.width > 1f ? parent.rect.width : 640f;
+            H = parent.rect.height > 1f ? parent.rect.height : 400f;
         }
         else
         {
-            go.transform.position = hudWorldPosition;
+            // Atsarginis variantas: pasaulio erdvės popup prieš žaidėją.
+            var go = new GameObject("DigPopupCanvas", typeof(RectTransform));
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            go.AddComponent<CanvasScaler>();
+            go.AddComponent<TrackedDeviceGraphicRaycaster>();
+            go.transform.localScale = Vector3.one * 0.001f;
+
+            var cam = Camera.main;
+            if (cam)
+            {
+                go.transform.position = cam.transform.position + cam.transform.forward * 2f;
+                go.transform.rotation = Quaternion.LookRotation(go.transform.position - cam.transform.position);
+            }
+            else
+            {
+                go.transform.position = hudWorldPosition;
+            }
+
+            var canvasRect = go.GetComponent<RectTransform>();
+            canvasRect.sizeDelta = new Vector2(640f, 400f);
+            W = 640f; H = 400f;
+
+            popupRoot = new GameObject("CompletionPopup", typeof(RectTransform));
+            var root = popupRoot.GetComponent<RectTransform>();
+            root.SetParent(go.transform, false);
+            root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one;
+            root.offsetMin = root.offsetMax = Vector2.zero;
         }
 
-        var canvasRect = go.GetComponent<RectTransform>();
-        canvasRect.sizeDelta = new Vector2(640f, 400f);
-
-        popupRoot = new GameObject("Root", typeof(RectTransform));
-        var root = popupRoot.GetComponent<RectTransform>();
-        root.SetParent(go.transform, false);
-        root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one;
-        root.offsetMin = root.offsetMax = Vector2.zero;
-
+        // Nepermatomas fonas: uždengia mygtukus po juo ir blokuoja spaudimus į juos.
         var dim = popupRoot.AddComponent<Image>();
-        dim.color = new Color(0f, 0f, 0f, 0.78f);
+        dim.color = new Color(0.055f, 0.085f, 0.11f, 1f);
         dim.raycastTarget = true;
 
+        bool tall = H > W;
+        int titleSize = Mathf.RoundToInt(Mathf.Min(W, H) * 0.12f);
+        int bodySize = Mathf.RoundToInt(Mathf.Min(W, H) * 0.075f);
+        int buttonSize = Mathf.RoundToInt(Mathf.Min(W, H) * 0.085f);
+
         popupTitleText = MakeLabel(popupRoot.transform, "Title", popupTitle,
-            new Vector2(0.05f, 0.58f), new Vector2(0.95f, 0.94f), 52, TextAlignmentOptions.Center, true);
+            new Vector2(0.05f, 0.62f), new Vector2(0.95f, 0.94f), titleSize, TextAlignmentOptions.Center, true);
 
         popupMessageText = MakeLabel(popupRoot.transform, "Message", popupMessage,
-            new Vector2(0.08f, 0.40f), new Vector2(0.92f, 0.58f), 30, TextAlignmentOptions.Center, false);
+            new Vector2(0.08f, 0.42f), new Vector2(0.92f, 0.62f), bodySize, TextAlignmentOptions.Center, false);
 
-        MakeButton(popupRoot.transform, "Continue", continueButtonLabel,
-            new Vector2(0.06f, 0.10f), new Vector2(0.47f, 0.32f), 32, HidePopup);
-
-        MakeButton(popupRoot.transform, "Next", nextButtonLabel,
-            new Vector2(0.53f, 0.10f), new Vector2(0.94f, 0.32f), 32, GoToNextLevel);
+        if (tall)
+        {
+            MakeButton(popupRoot.transform, "Continue", continueButtonLabel,
+                new Vector2(0.08f, 0.24f), new Vector2(0.92f, 0.38f), buttonSize, HidePopup);
+            MakeButton(popupRoot.transform, "Next", nextButtonLabel,
+                new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.20f), buttonSize, GoToNextLevel);
+        }
+        else
+        {
+            MakeButton(popupRoot.transform, "Continue", continueButtonLabel,
+                new Vector2(0.06f, 0.10f), new Vector2(0.47f, 0.32f), buttonSize, HidePopup);
+            MakeButton(popupRoot.transform, "Next", nextButtonLabel,
+                new Vector2(0.53f, 0.10f), new Vector2(0.94f, 0.32f), buttonSize, GoToNextLevel);
+        }
 
         popupRoot.SetActive(false);
     }
@@ -388,7 +434,7 @@ public class DigTracker : MonoBehaviour
 
         var t = lgo.AddComponent<TextMeshProUGUI>();
         t.text = content;
-        t.fontSize = size;
+        t.fontSize = Mathf.Max(6, size);
         // Shrink-to-fit so longer labels (e.g. "Finish Level") stay inside the button.
         t.enableAutoSizing = true;
         t.fontSizeMin = 8f;

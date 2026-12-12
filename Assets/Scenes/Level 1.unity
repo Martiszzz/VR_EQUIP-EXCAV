@@ -17,7 +17,7 @@ RenderSettings:
   m_Fog: 1
   m_FogColor: {r: 0.52, g: 0.57, b: 0.6, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.04
+  m_FogDensity: 0.008
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
   m_AmbientSkyColor: {r: 0.4, g: 0.43, b: 0.46, a: 1}
@@ -9190,6 +9190,7 @@ MonoBehaviour:
   percentLabel: {fileID: 1697647804}
   fillBar: {fileID: 1380354210}
   hudWorldPosition: {x: 0, y: 1.6, z: 8.8}
+  popupParent: {fileID: 1080591545}
   tickInterval: 0.1
   useCompletionPopup: 1
   popupTitle: Load Delivered!
@@ -14133,7 +14134,6 @@ MeshRenderer:
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
-  m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
@@ -14416,11 +14416,19 @@ MonoBehaviour:
   drive: {fileID: 810399764}
   groundMaterial: {fileID: 2100000, guid: d2b4fc3b9c64435ebf6b2b1104c0bb87, type: 2}
   markerMaterial: {fileID: 2100000, guid: ee8a0c67b73d412fadad0a6c547d79d2, type: 2}
+  sceneryMaterial: {fileID: 2100000, guid: c4a91f63d8274b5e91f0a6c3e284b751, type: 2}
   extension: 180
   hillHeight: 32
   trackInset: 0.35
   segmentsPerSide: 64
   rings: 32
+  generateScenery: 1
+  generateInnerYardDetails: 1
+  perimeterFenceRails: 1
+  treeCount: 84
+  rockCount: 62
+  bushCount: 44
+  grassTuftCount: 68
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
